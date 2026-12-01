@@ -1,0 +1,12 @@
+<section>
+  <h2>Catálogo de equipamentos</h2>
+  <form (submit)="$event.preventDefault(); loadEquipment()">
+    <label>Buscar por nome <input name="searchName" [value]="searchName" (input)="searchName = $any($event.target).value" /></label>
+    <button type="submit" [disabled]="loading">{{ loading ? 'Buscando...' : 'Buscar' }}</button>
+  </form>
+  @if (error) { <p class="error" role="alert">{{ error }}</p> }
+  @if (!loading && equipment.length === 0 && !error) { <p>Busque para ver os equipamentos.</p> }
+  <ul>
+    @for (item of equipment; track item.index) { <li>{{ item.name }} <code>{{ item.index }}</code></li> }
+  </ul>
+</section>

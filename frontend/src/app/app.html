@@ -1,0 +1,11 @@
+<main>
+  <header>
+    <p>D20 CODEX</p>
+    <h1>Personagens e equipamentos</h1>
+    <p>Crie uma ficha e consulte o catálogo de D&amp;D.</p>
+  </header>
+
+  <app-character-list [characters]="characters" [loading]="loadingCharacters" [error]="characterError" (retry)="loadCharacters()" />
+  <app-character-form (created)="onCharacterCreated($event)" />
+  <app-equipment-catalog />
+</main>

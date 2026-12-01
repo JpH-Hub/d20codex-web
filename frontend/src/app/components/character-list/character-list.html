@@ -1,0 +1,11 @@
+<section>
+  <h2>Personagens</h2>
+  @if (loading) { <p>Carregando personagens...</p> }
+  @if (error) { <p class="error" role="alert">{{ error }} <button type="button" (click)="retry.emit()">Tentar novamente</button></p> }
+  @if (!loading && !error && characters.length === 0) { <p>Nenhum personagem cadastrado.</p> }
+  <ul>
+    @for (character of characters; track character.id) {
+      <li><strong>{{ character.name }}</strong> · {{ character.race }} · {{ character.characterClass }} · nível {{ character.level }}</li>
+    }
+  </ul>
+</section>

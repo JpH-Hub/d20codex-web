@@ -1,0 +1,10 @@
+{
+  "name": "d20codex-bff",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node start.js",
+    "test": "node --test"
+  },
+  "engines": { "node": ">=24 <25" }
+}
