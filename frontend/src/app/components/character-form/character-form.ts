@@ -18,9 +18,9 @@ export class CharacterFormComponent {
   fieldErrors: Record<string, string> = {};
 
   form = new FormGroup({
-    name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    race: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-    characterClass: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    name: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(/\S/), Validators.maxLength(255)] }),
+    race: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(/\S/), Validators.maxLength(255)] }),
+    characterClass: new FormControl('', { nonNullable: true, validators: [Validators.required, Validators.pattern(/\S/), Validators.maxLength(255)] }),
     level: this.numberControl(),
     strength: this.numberControl(),
     dexterity: this.numberControl(),
@@ -30,8 +30,16 @@ export class CharacterFormComponent {
     charisma: this.numberControl(),
   });
 
+  constructor() {
+    this.form.valueChanges.subscribe(() => {
+      this.fieldErrors = {};
+      this.saveError = '';
+      this.changeDetector.markForCheck();
+    });
+  }
+
   private numberControl(): FormControl<number> {
-    return new FormControl(10, { nonNullable: true, validators: [Validators.required, Validators.min(1), Validators.max(20)] });
+    return new FormControl(10, { nonNullable: true, validators: [Validators.required, Validators.min(1), Validators.max(20), Validators.pattern(/^\d+$/)] });
   }
 
   createCharacter(): void {
@@ -59,6 +67,9 @@ export class CharacterFormComponent {
     const control = this.form.get(name);
     if (this.fieldErrors[name]) return this.fieldErrors[name];
     if (!control?.touched || !control.invalid) return '';
-    return control.hasError('required') ? 'Obrigatório' : 'Use um valor de 1 a 20';
+    if (control.hasError('required')) return 'Obrigatório';
+    if (control.hasError('maxlength')) return 'Use no máximo 255 caracteres';
+    if (typeof control.value === 'string') return 'Digite um texto válido';
+    return 'Use um número inteiro de 1 a 20';
   }
 }

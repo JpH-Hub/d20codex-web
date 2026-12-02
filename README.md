@@ -1,38 +1,38 @@
 # D20 Codex Web
 
-Repositório separado para o front-end Angular e o BFF Node do D20 Codex. A API Spring Boot e o PostgreSQL permanecem em [JpH-Hub/d20codex](https://github.com/JpH-Hub/d20codex).
+Repositório do mini app Angular do D20 Codex. A API Spring Boot e o PostgreSQL permanecem em [JpH-Hub/d20codex](https://github.com/JpH-Hub/d20codex).
 
 ## Fluxo
 
 ```text
-Angular → BFF Node → API Spring → PostgreSQL
-                         ↳ API pública de D&D 5e
+Angular → API Spring → PostgreSQL
+                  ↳ API pública de D&D 5e
 ```
 
-O BFF encaminha `/api/*` do Angular para o Spring e preserva status, erros e cabeçalhos de download. Regras de negócio, persistência e a integração com D&D permanecem no Spring.
+O `D20Api` usa `HttpClient` para chamar o Spring diretamente em `http://localhost:8080`. A API permite requisições do Angular em `http://localhost:4200` durante o desenvolvimento. Regras de negócio, persistência e integração com D&D permanecem no Spring.
 
 ## Estrutura
 
 - `frontend/src/app/components/character-list/`: lista e estados de carregamento/erro.
 - `frontend/src/app/components/character-form/`: formulário e validação de criação.
 - `frontend/src/app/components/equipment-catalog/`: consulta ao catálogo.
-- `frontend/src/app/services/`: chamadas HTTP ao BFF.
+- `frontend/src/app/services/`: chamadas HTTP à API Spring.
 - `frontend/src/app/models/`: tipos dos dados da API.
-- `bff/`: servidor Node que encaminha as requisições ao Spring.
 
 ## Estado
 
-A SPEC-05 implementa lista e criação de personagens e consulta de equipamentos. A SPEC-07, aprovada para depois da conclusão da SPEC-05, acrescentará inventário, equipamento e exportação. Não há CD planejado.
+A SPEC-05 implementa lista e criação de personagens e consulta de equipamentos para o PDI. A SPEC-07 precisará ser revisada antes da implementação, pois descreve o contrato antigo de equipamentos e o BFF removido. Não há CD planejado.
 
 ## Executar localmente
 
-Instale Node 24 com npm e inicie a API Spring e o PostgreSQL do repositório `d20codex`. Em dois terminais, nesta ordem:
+Instale Node 24 com npm e inicie a API Spring e o PostgreSQL do repositório `d20codex`. No repositório web:
 
 ```text
-cd bff && npm start
 cd frontend && npm ci && npm start
 ```
 
-Abra `http://localhost:4200`. O Angular encaminha `/api` ao BFF na porta 3000; o BFF usa `http://localhost:8080` para o Spring. Para usar outra URL, defina `SPRING_URL` no processo do BFF.
+Abra `http://localhost:4200`. O navegador chama a API Spring em `http://localhost:8080`; no DevTools, as requisições aparecem com destino à porta 8080. Inicie a versão do Spring que contém `ApiCorsConfig` para aceitar a origem da tela.
 
-Testes: `cd bff && npm test`; `cd frontend && npm test -- --watch=false && npm run build`.
+Testes: `cd frontend && npm test -- --watch=false && npm run build`.
+
+O [roteiro do PDI](docs/PDI_FLOW.md) explica o fluxo de uma tela e propõe uma pergunta sobre o uso de BFF na Ubots.
