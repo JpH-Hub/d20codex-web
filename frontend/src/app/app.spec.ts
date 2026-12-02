@@ -51,4 +51,19 @@ describe('App', () => {
     expect(catalog.equipment).toHaveLength(1);
     expect(fixture.nativeElement.textContent).toContain('Longsword');
   });
+
+  it('rejects blank text, excessive length and decimal attributes before saving', () => {
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const form = fixture.debugElement.query(By.directive(CharacterFormComponent)).componentInstance as CharacterFormComponent;
+    form.form.patchValue({ name: '   ', race: 'Elf', characterClass: 'Fighter', level: 1 });
+    form.createCharacter();
+    expect(api.createCharacter).not.toHaveBeenCalled();
+    form.form.patchValue({ name: 'x'.repeat(256), level: 19.5 });
+    form.createCharacter();
+    expect(api.createCharacter).not.toHaveBeenCalled();
+    form.fieldErrors = { name: 'Invalid name' };
+    form.form.controls.name.setValue('Aric');
+    expect(form.fieldErrors).toEqual({});
+  });
 });
