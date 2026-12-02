@@ -1,0 +1,42 @@
+<button type="button" class="text-button" (click)="back.emit()">← Voltar aos personagens</button>
+<section>
+  @if (loadingCharacter) { <p>Carregando ficha...</p> }
+  @if (characterError) { <p class="error" role="alert">{{ characterError }}</p> }
+  @if (character; as sheet) {
+    <h2>{{ sheet.name }}</h2>
+    <p>{{ sheet.race }} · {{ sheet.characterClass }} · nível {{ sheet.level }}</p>
+    <h3>Atributos</h3>
+    <dl class="attributes">
+      <div><dt>Força</dt><dd>{{ sheet.strength }}</dd></div>
+      <div><dt>Destreza</dt><dd>{{ sheet.dexterity }}</dd></div>
+      <div><dt>Constituição</dt><dd>{{ sheet.constitution }}</dd></div>
+      <div><dt>Inteligência</dt><dd>{{ sheet.intelligence }}</dd></div>
+      <div><dt>Sabedoria</dt><dd>{{ sheet.wisdom }}</dd></div>
+      <div><dt>Carisma</dt><dd>{{ sheet.charisma }}</dd></div>
+    </dl>
+    <button type="button" [disabled]="exporting" (click)="downloadExport()">{{ exporting ? 'Exportando...' : 'Exportar ficha JSON' }}</button>
+    @if (exportError) { <p class="error" role="alert">{{ exportError }}</p> }
+  }
+</section>
+@if (character) {
+  <section>
+    <h2>Inventário</h2>
+    @if (loadingInventory) { <p>Carregando inventário...</p> }
+    @if (inventoryError) { <p class="error" role="alert">{{ inventoryError }} <button type="button" (click)="loadInventory()">Tentar novamente</button></p> }
+    @if (!loadingInventory && !inventoryError && inventory.length === 0) { <p>O inventário está vazio.</p> }
+    @if (actionError) { <p class="error" role="alert">{{ actionError }}</p> }
+    <ul>
+      @for (item of inventory; track item.id) {
+        <li>
+          <strong>{{ item.equipment.name }}</strong> · {{ item.equipment.category }} · {{ item.equipped ? 'Equipado' : 'Guardado' }}
+          <div class="inventory-actions">
+            <label>Quantidade <input type="number" min="1" step="1" [value]="quantities[item.id]" (input)="quantities[item.id] = +$any($event.target).value" /></label>
+            <button type="button" [disabled]="actionItemId !== null" (click)="updateQuantity(item)">Salvar quantidade</button>
+            <button type="button" [disabled]="actionItemId !== null" (click)="toggleEquipped(item)">{{ item.equipped ? 'Desequipar' : 'Equipar' }}</button>
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+  <app-equipment-catalog [characterId]="characterId" (added)="loadInventory()" />
+}
