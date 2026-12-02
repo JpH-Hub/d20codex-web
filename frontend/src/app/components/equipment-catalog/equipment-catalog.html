@@ -5,8 +5,24 @@
     <button type="submit" [disabled]="loading">{{ loading ? 'Buscando...' : 'Buscar' }}</button>
   </form>
   @if (error) { <p class="error" role="alert">{{ error }}</p> }
-  @if (!loading && equipment.length === 0 && !error) { <p>Busque para ver os equipamentos.</p> }
+  @if (!loading && equipment.length === 0 && !error) { <p>{{ searchName ? 'Nenhum equipamento encontrado.' : 'Busque para ver os equipamentos.' }}</p> }
   <ul>
-    @for (item of equipment; track item.index) { <li>{{ item.name }} <code>{{ item.index }}</code></li> }
+    @for (item of equipment; track item.index) { <li><button type="button" class="text-button" (click)="selectEquipment(item)">{{ item.name }}</button> <code>{{ item.index }}</code></li> }
   </ul>
+  @if (loadingDetail) { <p>Carregando detalhes...</p> }
+  @if (detailError) { <p class="error" role="alert">{{ detailError }}</p> }
+  @if (selectedEquipment; as detail) {
+    <div class="detail-panel">
+      <h3>{{ detail.name }}</h3>
+      <p><strong>Categoria:</strong> {{ detail.category || 'Não informada' }}</p>
+      @if (detail.armorCategory) { <p><strong>Tipo de armadura:</strong> {{ detail.armorCategory }}</p> }
+      @if (detail.category === 'Weapon') { <p><strong>Usa duas mãos:</strong> {{ detail.twoHanded ? 'Sim' : 'Não' }}</p> }
+      @if (detail.weight !== null) { <p><strong>Peso:</strong> {{ detail.weight }}</p> }
+      @for (paragraph of detail.description || []; track $index) { <p>{{ paragraph }}</p> }
+      <label>Quantidade para adicionar <input type="number" min="1" step="1" [value]="addQuantity" (input)="addQuantity = +$any($event.target).value" /></label>
+      <button type="button" [disabled]="adding || !validAddQuantity" (click)="addToInventory()">{{ adding ? 'Adicionando...' : 'Adicionar ao inventário' }}</button>
+      @if (addError) { <p class="error" role="alert">{{ addError }}</p> }
+      @if (addMessage) { <p role="status">{{ addMessage }}</p> }
+    </div>
+  }
 </section>

@@ -15,3 +15,11 @@ button:disabled { opacity: .6; cursor: wait; }
 small, .error { color: #a32137; }
 small { min-height: 1em; }
 code { color: #65519e; }
+.text-button { margin: 0; padding: 0; background: none; color: #583d9c; text-decoration: underline; }
+.attributes { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: .75rem; }
+.attributes div, .detail-panel { padding: 1rem; border: 1px solid #ddd8e7; border-radius: .5rem; }
+.attributes dt { font-weight: 600; }
+.attributes dd { margin: .25rem 0 0; font-size: 1.4rem; }
+.inventory-actions { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; }
+.inventory-actions label { max-width: 130px; }
+.inventory-actions button { margin-top: 0; }

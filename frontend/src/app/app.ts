@@ -3,11 +3,11 @@ import { Character } from './models/character';
 import { D20Api } from './services/d20-api.service';
 import { CharacterListComponent } from './components/character-list/character-list';
 import { CharacterFormComponent } from './components/character-form/character-form';
-import { EquipmentCatalogComponent } from './components/equipment-catalog/equipment-catalog';
+import { CharacterDetailComponent } from './components/character-detail/character-detail';
 
 @Component({
   selector: 'app-root',
-  imports: [CharacterListComponent, CharacterFormComponent, EquipmentCatalogComponent],
+  imports: [CharacterListComponent, CharacterFormComponent, CharacterDetailComponent],
   templateUrl: './app.html',
 })
 export class App implements OnInit {
@@ -16,6 +16,7 @@ export class App implements OnInit {
   characters: Character[] = [];
   loadingCharacters = false;
   characterError = '';
+  selectedCharacterId: number | null = null;
 
   ngOnInit(): void { this.loadCharacters(); }
 

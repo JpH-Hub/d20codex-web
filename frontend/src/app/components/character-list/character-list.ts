@@ -10,4 +10,5 @@ export class CharacterListComponent {
   @Input() loading = false;
   @Input() error = '';
   @Output() retry = new EventEmitter<void>();
+  @Output() selected = new EventEmitter<number>();
 }
