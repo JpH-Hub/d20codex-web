@@ -3,9 +3,14 @@
   @if (loadingCharacter) { <p>Carregando ficha...</p> }
   @if (characterError) { <p class="error" role="alert">{{ characterError }}</p> }
   @if (character; as sheet) {
-    <h2>{{ sheet.name }}</h2>
-    <p>{{ sheet.race }} · {{ sheet.characterClass }} · nível {{ sheet.level }}</p>
-    <h3>Atributos</h3>
+    <div class="sheet-header">
+      <div>
+        <h2>{{ sheet.name }}</h2>
+        <p class="meta">{{ sheet.race }} · {{ sheet.characterClass }} · nível {{ sheet.level }}</p>
+      </div>
+      <button type="button" class="secondary" [disabled]="exporting" (click)="downloadExport()">{{ exporting ? 'Exportando...' : 'Exportar ficha JSON' }}</button>
+    </div>
+    <h3 class="group-title">Atributos</h3>
     <dl class="attributes">
       <div><dt>Força</dt><dd>{{ sheet.strength }}</dd></div>
       <div><dt>Destreza</dt><dd>{{ sheet.dexterity }}</dd></div>
@@ -14,7 +19,6 @@
       <div><dt>Sabedoria</dt><dd>{{ sheet.wisdom }}</dd></div>
       <div><dt>Carisma</dt><dd>{{ sheet.charisma }}</dd></div>
     </dl>
-    <button type="button" [disabled]="exporting" (click)="downloadExport()">{{ exporting ? 'Exportando...' : 'Exportar ficha JSON' }}</button>
     @if (exportError) { <p class="error" role="alert">{{ exportError }}</p> }
   }
 </section>
@@ -22,20 +26,22 @@
   <section>
     <h2>Inventário</h2>
     @if (loadingInventory) { <p>Carregando inventário...</p> }
-    @if (inventoryError) { <p class="error" role="alert">{{ inventoryError }} <button type="button" (click)="loadInventory()">Tentar novamente</button></p> }
+    @if (inventoryError) { <p class="error" role="alert">{{ inventoryError }} <button type="button" class="secondary" (click)="loadInventory()">Tentar novamente</button></p> }
     @if (!loadingInventory && !inventoryError && inventory.length === 0) { <p>O inventário está vazio.</p> }
     @if (actionError) { <p class="error" role="alert">{{ actionError }}</p> }
     @for (group of inventoryGroups; track group.label) {
-      <h3>{{ group.label }} ({{ group.items.length }})</h3>
+      <h3 class="group-title">{{ group.label }} ({{ group.items.length }})</h3>
       <ul>
         @for (item of group.items; track item.id) {
           <li class="inventory-row">
-            <span>
-              <strong>{{ item.equipment.name }}</strong>
-              @if (group.label === 'Outros itens') { · {{ item.equipment.category || 'Sem categoria' }} }
-              <span class="status" [class.equipped]="item.equipped">{{ item.equipped ? 'Equipado' : 'Guardado' }}</span>
+            <span class="row-text">
+              <strong class="row-title">{{ item.equipment.name }}</strong>
+              <span class="meta">
+                <span class="status" [class.equipped]="item.equipped">{{ item.equipped ? 'Equipado' : 'Guardado' }}</span>
+                @if (group.label === 'Outros itens') { {{ item.equipment.category || 'Sem categoria' }} }
+              </span>
             </span>
-            <button type="button" [disabled]="actionItemId !== null" (click)="toggleEquipped(item)">{{ item.equipped ? 'Desequipar' : 'Equipar' }}</button>
+            <button type="button" class="secondary" [disabled]="actionItemId !== null" (click)="toggleEquipped(item)">{{ item.equipped ? 'Desequipar' : 'Equipar' }}</button>
           </li>
         }
       </ul>

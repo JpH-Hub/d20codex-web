@@ -1,15 +1,15 @@
 <section>
   <h2>Catálogo de equipamentos</h2>
-  <form (submit)="$event.preventDefault(); loadEquipment()">
-    <label>Buscar por nome <input name="searchName" [value]="searchName" (input)="searchName = $any($event.target).value" /></label>
+  <form class="search" (submit)="$event.preventDefault(); loadEquipment()">
+    <label>Buscar por nome <input name="searchName" type="search" placeholder="Ex.: sword. Vazio lista tudo." [value]="searchName" (input)="searchName = $any($event.target).value" /></label>
     <button type="submit" [disabled]="loading">{{ loading ? 'Buscando...' : 'Buscar' }}</button>
   </form>
   @if (error) { <p class="error" role="alert">{{ error }}</p> }
-  @if (!loading && equipment.length === 0 && !error) { <p>{{ searchName ? 'Nenhum equipamento encontrado.' : 'Busque para ver os equipamentos.' }}</p> }
-  @if (equipment.length > 0) { <p>{{ equipment.length }} equipamento(s). Escolha um para ver os detalhes e adicionar.</p> }
+  @if (!loading && equipment.length === 0 && !error) { <p class="hint">{{ searchName ? 'Nenhum equipamento encontrado.' : 'Busque para ver os equipamentos.' }}</p> }
+  @if (equipment.length > 0) { <p class="hint">{{ equipment.length }} equipamento(s). Escolha um para ver os detalhes e adicionar.</p> }
   <ul>
     @for (item of equipment; track item.index) {
-      <li>
+      <li class="catalog-row">
         <button type="button" class="catalog-item" [attr.aria-expanded]="selectedIndex === item.index" [attr.aria-controls]="'detail-' + item.index" (click)="selectEquipment(item)">
           <span>{{ item.name }}</span> <code>{{ item.index }}</code>
         </button>
@@ -18,11 +18,13 @@
             @if (loadingDetail) { <p>Carregando detalhes...</p> }
             @if (detailError) { <p class="error" role="alert">{{ detailError }}</p> }
             @if (selectedEquipment; as detail) {
-              <p><strong>Categoria:</strong> {{ detail.category || 'Não informada' }}</p>
-              @if (detail.armorCategory) { <p><strong>Tipo de armadura:</strong> {{ detail.armorCategory }}</p> }
-              @if (detail.category === 'Weapon') { <p><strong>Usa duas mãos:</strong> {{ detail.twoHanded ? 'Sim' : 'Não' }}</p> }
-              @if (detail.weight !== null) { <p><strong>Peso:</strong> {{ detail.weight }}</p> }
-              @for (paragraph of detail.description || []; track $index) { <p>{{ paragraph }}</p> }
+              <dl class="facts">
+                <div><dt>Categoria</dt><dd>{{ detail.category || 'Não informada' }}</dd></div>
+                @if (detail.armorCategory) { <div><dt>Tipo de armadura</dt><dd>{{ detail.armorCategory }}</dd></div> }
+                @if (detail.category === 'Weapon') { <div><dt>Usa duas mãos</dt><dd>{{ detail.twoHanded ? 'Sim' : 'Não' }}</dd></div> }
+                @if (detail.weight !== null) { <div><dt>Peso</dt><dd>{{ detail.weight }}</dd></div> }
+              </dl>
+              @for (paragraph of detail.description || []; track $index) { <p class="description">{{ paragraph }}</p> }
               <button type="button" [disabled]="adding" (click)="addToInventory()">{{ adding ? 'Adicionando...' : 'Adicionar ao inventário' }}</button>
               @if (addError) { <p class="error" role="alert">{{ addError }}</p> }
               @if (addMessage) { <p role="status">{{ addMessage }}</p> }
