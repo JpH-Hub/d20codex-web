@@ -23,3 +23,12 @@ code { color: #65519e; }
 .inventory-actions { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; }
 .inventory-actions label { max-width: 130px; }
 .inventory-actions button { margin-top: 0; }
+.character-row, .inventory-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem 1rem; }
+.character-row button, .inventory-row button { margin-top: 0; }
+.status { margin-left: .5rem; padding: .1rem .5rem; border-radius: 999px; background: #eee; font-size: .85rem; }
+.status.equipped { background: #e3dcf5; color: #3f2a78; font-weight: 600; }
+.catalog-item { display: flex; justify-content: space-between; align-items: center; gap: 1rem; width: 100%; margin: 0; padding: .6rem .75rem; background: none; color: #211c2b; text-align: left; border-radius: .4rem; }
+.catalog-item:hover, .catalog-item[aria-expanded="true"] { background: #f4f1f8; }
+.catalog-item[aria-expanded="true"] { font-weight: 600; }
+.detail-panel { margin-top: .5rem; }
+button:focus-visible { outline: 3px solid #b39ddb; outline-offset: 2px; }

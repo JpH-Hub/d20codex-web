@@ -53,7 +53,7 @@ describe('App', () => {
     api.getCharacters.mockReturnValueOnce(of([character]));
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
-    fixture.nativeElement.querySelector('.text-button').click();
+    fixture.nativeElement.querySelector('.open-sheet').click();
     fixture.detectChanges();
     const catalog = fixture.debugElement.query(By.directive(EquipmentCatalogComponent)).componentInstance as EquipmentCatalogComponent;
     catalog.searchName = 'sword';
@@ -69,7 +69,7 @@ describe('App', () => {
     api.getCharacters.mockReturnValueOnce(of([character]));
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
-    fixture.nativeElement.querySelector('.text-button').click();
+    fixture.nativeElement.querySelector('.open-sheet').click();
     fixture.detectChanges();
     await fixture.whenStable();
     expect(api.getCharacter).toHaveBeenCalledWith(1);
@@ -83,7 +83,7 @@ describe('App', () => {
     api.getCharacters.mockReturnValueOnce(of([character]));
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
-    fixture.nativeElement.querySelector('.text-button').click();
+    fixture.nativeElement.querySelector('.open-sheet').click();
     fixture.detectChanges();
     const catalog = fixture.debugElement.query(By.directive(EquipmentCatalogComponent)).componentInstance as EquipmentCatalogComponent;
     catalog.loadEquipment();
@@ -100,7 +100,7 @@ describe('App', () => {
     api.addInventoryItem.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 409, error: { message: 'Equipment already in inventory: longsword' } })));
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
-    fixture.nativeElement.querySelector('.text-button').click();
+    fixture.nativeElement.querySelector('.open-sheet').click();
     fixture.detectChanges();
     const catalog = fixture.debugElement.query(By.directive(EquipmentCatalogComponent)).componentInstance as EquipmentCatalogComponent;
     catalog.selectEquipment({ index: 'longsword', name: 'Longsword' });
@@ -112,6 +112,56 @@ describe('App', () => {
     expect(api.getInventory).toHaveBeenCalledTimes(1);
   });
 
+  it('shows an explicit accessible action to open each character sheet', () => {
+    api.getCharacters.mockReturnValueOnce(of([character]));
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const open: HTMLButtonElement = fixture.nativeElement.querySelector('.open-sheet');
+    expect(open.textContent?.trim()).toBe('Abrir ficha');
+    expect(open.getAttribute('aria-label')).toBe('Abrir ficha de Aric');
+  });
+
+  it('groups the inventory into weapons, armor and other items', () => {
+    api.getCharacters.mockReturnValueOnce(of([character]));
+    api.getInventory.mockReturnValueOnce(of([
+      { id: 1, equipment: { id: 1, externalId: 'rope', name: 'Rope', category: 'Adventuring Gear' }, equipped: false },
+      { id: 2, equipment: { id: 2, externalId: 'chain-mail', name: 'Chain Mail', category: 'Armor' }, equipped: true },
+      { id: 3, equipment: { id: 3, externalId: 'longsword', name: 'Longsword', category: 'Weapon' }, equipped: false },
+      { id: 4, equipment: { id: 4, externalId: 'mystery', name: 'Mystery', category: null }, equipped: false },
+    ] as InventoryItem[]));
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('.open-sheet').click();
+    fixture.detectChanges();
+    const headings = [...fixture.nativeElement.querySelectorAll('h3')].map((heading: HTMLElement) => heading.textContent?.trim());
+    expect(headings).toEqual(['Atributos', 'Armas (1)', 'Armaduras e escudos (1)', 'Outros itens (2)']);
+    expect(fixture.nativeElement.textContent).toContain('Sem categoria');
+    const otherItems = [...fixture.nativeElement.querySelectorAll('.inventory-row strong')].map((name: HTMLElement) => name.textContent);
+    expect(otherItems.slice(2)).toEqual(['Mystery', 'Rope']);
+  });
+
+  it('shows equipment details and the add action right below the chosen item', async () => {
+    api.getCharacters.mockReturnValueOnce(of([character]));
+    api.getEquipment.mockReturnValueOnce(of([{ index: 'club', name: 'Club' }, { index: 'longsword', name: 'Longsword' }, { index: 'mace', name: 'Mace' }]));
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('.open-sheet').click();
+    fixture.detectChanges();
+    const catalog = fixture.debugElement.query(By.directive(EquipmentCatalogComponent)).componentInstance as EquipmentCatalogComponent;
+    catalog.loadEquipment();
+    fixture.detectChanges();
+    const items: HTMLButtonElement[] = [...fixture.nativeElement.querySelectorAll('.catalog-item')];
+    items[1].click();
+    fixture.detectChanges();
+    const row = items[1].closest('li') as HTMLElement;
+    expect(items[1].getAttribute('aria-expanded')).toBe('true');
+    expect(row.querySelector('.detail-panel')?.textContent).toContain('Adicionar ao inventário');
+    expect(fixture.nativeElement.querySelectorAll('.detail-panel')).toHaveLength(1);
+    items[1].click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('.detail-panel')).toHaveLength(0);
+  });
+
   it('refreshes every inventory item after equipping', () => {
     api.getCharacters.mockReturnValueOnce(of([character]));
     const sword: InventoryItem = { id: 7, equipment: { id: 2, externalId: 'longsword', name: 'Longsword', category: 'Weapon' }, equipped: false };
@@ -119,7 +169,7 @@ describe('App', () => {
     api.getInventory.mockReturnValueOnce(of([sword, shield])).mockReturnValueOnce(of([{ ...sword, equipped: true }, { ...shield, equipped: false }]));
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
-    fixture.nativeElement.querySelector('.text-button').click();
+    fixture.nativeElement.querySelector('.open-sheet').click();
     fixture.detectChanges();
     const detail = fixture.debugElement.query(By.directive(CharacterDetailComponent)).componentInstance as CharacterDetailComponent;
     detail.toggleEquipped(sword);
@@ -135,7 +185,7 @@ describe('App', () => {
     api.updateEquipped.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 409, error: { message: 'Hands are occupied' } })));
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
-    fixture.nativeElement.querySelector('.text-button').click();
+    fixture.nativeElement.querySelector('.open-sheet').click();
     fixture.detectChanges();
     const detail = fixture.debugElement.query(By.directive(CharacterDetailComponent)).componentInstance as CharacterDetailComponent;
     detail.toggleEquipped(shield);

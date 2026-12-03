@@ -18,6 +18,7 @@ export class EquipmentCatalogComponent {
   @Input({ required: true }) characterId!: number;
   @Output() added = new EventEmitter<void>();
   selectedEquipment: EquipmentDetail | null = null;
+  selectedIndex: string | null = null;
   loadingDetail = false;
   detailError = '';
   adding = false;
@@ -28,6 +29,7 @@ export class EquipmentCatalogComponent {
     this.loading = true;
     this.error = '';
     this.selectedEquipment = null;
+    this.selectedIndex = null;
     this.detailError = '';
     this.addMessage = '';
     this.api.getEquipment(this.searchName).subscribe({
@@ -37,6 +39,12 @@ export class EquipmentCatalogComponent {
   }
 
   selectEquipment(entry: CatalogEntry): void {
+    if (this.selectedIndex === entry.index) {
+      this.selectedIndex = null;
+      this.selectedEquipment = null;
+      return;
+    }
+    this.selectedIndex = entry.index;
     this.loadingDetail = true;
     this.selectedEquipment = null;
     this.detailError = '';
