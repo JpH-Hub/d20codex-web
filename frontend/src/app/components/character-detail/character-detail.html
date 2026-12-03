@@ -30,8 +30,6 @@
         <li>
           <strong>{{ item.equipment.name }}</strong> · {{ item.equipment.category }} · {{ item.equipped ? 'Equipado' : 'Guardado' }}
           <div class="inventory-actions">
-            <label>Quantidade <input type="number" min="1" step="1" [value]="quantities[item.id]" (input)="quantities[item.id] = +$any($event.target).value" /></label>
-            <button type="button" [disabled]="actionItemId !== null" (click)="updateQuantity(item)">Salvar quantidade</button>
             <button type="button" [disabled]="actionItemId !== null" (click)="toggleEquipped(item)">{{ item.equipped ? 'Desequipar' : 'Equipar' }}</button>
           </div>
         </li>

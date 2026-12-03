@@ -19,8 +19,7 @@
       @if (detail.category === 'Weapon') { <p><strong>Usa duas mãos:</strong> {{ detail.twoHanded ? 'Sim' : 'Não' }}</p> }
       @if (detail.weight !== null) { <p><strong>Peso:</strong> {{ detail.weight }}</p> }
       @for (paragraph of detail.description || []; track $index) { <p>{{ paragraph }}</p> }
-      <label>Quantidade para adicionar <input type="number" min="1" step="1" [value]="addQuantity" (input)="addQuantity = +$any($event.target).value" /></label>
-      <button type="button" [disabled]="adding || !validAddQuantity" (click)="addToInventory()">{{ adding ? 'Adicionando...' : 'Adicionar ao inventário' }}</button>
+      <button type="button" [disabled]="adding" (click)="addToInventory()">{{ adding ? 'Adicionando...' : 'Adicionar ao inventário' }}</button>
       @if (addError) { <p class="error" role="alert">{{ addError }}</p> }
       @if (addMessage) { <p role="status">{{ addMessage }}</p> }
     </div>
