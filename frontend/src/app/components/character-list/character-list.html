@@ -5,7 +5,10 @@
   @if (!loading && !error && characters.length === 0) { <p>Nenhum personagem cadastrado.</p> }
   <ul>
     @for (character of characters; track character.id) {
-      <li><button type="button" class="text-button" (click)="selected.emit(character.id)">{{ character.name }}</button> · {{ character.race }} · {{ character.characterClass }} · nível {{ character.level }}</li>
+      <li class="character-row">
+        <span><strong>{{ character.name }}</strong> · {{ character.race }} · {{ character.characterClass }} · nível {{ character.level }}</span>
+        <button type="button" class="open-sheet" [attr.aria-label]="'Abrir ficha de ' + character.name" (click)="selected.emit(character.id)">Abrir ficha</button>
+      </li>
     }
   </ul>
 </section>

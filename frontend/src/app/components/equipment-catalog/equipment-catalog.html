@@ -6,22 +6,30 @@
   </form>
   @if (error) { <p class="error" role="alert">{{ error }}</p> }
   @if (!loading && equipment.length === 0 && !error) { <p>{{ searchName ? 'Nenhum equipamento encontrado.' : 'Busque para ver os equipamentos.' }}</p> }
+  @if (equipment.length > 0) { <p>{{ equipment.length }} equipamento(s). Escolha um para ver os detalhes e adicionar.</p> }
   <ul>
-    @for (item of equipment; track item.index) { <li><button type="button" class="text-button" (click)="selectEquipment(item)">{{ item.name }}</button> <code>{{ item.index }}</code></li> }
+    @for (item of equipment; track item.index) {
+      <li>
+        <button type="button" class="catalog-item" [attr.aria-expanded]="selectedIndex === item.index" [attr.aria-controls]="'detail-' + item.index" (click)="selectEquipment(item)">
+          <span>{{ item.name }}</span> <code>{{ item.index }}</code>
+        </button>
+        @if (selectedIndex === item.index) {
+          <div class="detail-panel" [id]="'detail-' + item.index">
+            @if (loadingDetail) { <p>Carregando detalhes...</p> }
+            @if (detailError) { <p class="error" role="alert">{{ detailError }}</p> }
+            @if (selectedEquipment; as detail) {
+              <p><strong>Categoria:</strong> {{ detail.category || 'Não informada' }}</p>
+              @if (detail.armorCategory) { <p><strong>Tipo de armadura:</strong> {{ detail.armorCategory }}</p> }
+              @if (detail.category === 'Weapon') { <p><strong>Usa duas mãos:</strong> {{ detail.twoHanded ? 'Sim' : 'Não' }}</p> }
+              @if (detail.weight !== null) { <p><strong>Peso:</strong> {{ detail.weight }}</p> }
+              @for (paragraph of detail.description || []; track $index) { <p>{{ paragraph }}</p> }
+              <button type="button" [disabled]="adding" (click)="addToInventory()">{{ adding ? 'Adicionando...' : 'Adicionar ao inventário' }}</button>
+              @if (addError) { <p class="error" role="alert">{{ addError }}</p> }
+              @if (addMessage) { <p role="status">{{ addMessage }}</p> }
+            }
+          </div>
+        }
+      </li>
+    }
   </ul>
-  @if (loadingDetail) { <p>Carregando detalhes...</p> }
-  @if (detailError) { <p class="error" role="alert">{{ detailError }}</p> }
-  @if (selectedEquipment; as detail) {
-    <div class="detail-panel">
-      <h3>{{ detail.name }}</h3>
-      <p><strong>Categoria:</strong> {{ detail.category || 'Não informada' }}</p>
-      @if (detail.armorCategory) { <p><strong>Tipo de armadura:</strong> {{ detail.armorCategory }}</p> }
-      @if (detail.category === 'Weapon') { <p><strong>Usa duas mãos:</strong> {{ detail.twoHanded ? 'Sim' : 'Não' }}</p> }
-      @if (detail.weight !== null) { <p><strong>Peso:</strong> {{ detail.weight }}</p> }
-      @for (paragraph of detail.description || []; track $index) { <p>{{ paragraph }}</p> }
-      <button type="button" [disabled]="adding" (click)="addToInventory()">{{ adding ? 'Adicionando...' : 'Adicionar ao inventário' }}</button>
-      @if (addError) { <p class="error" role="alert">{{ addError }}</p> }
-      @if (addMessage) { <p role="status">{{ addMessage }}</p> }
-    </div>
-  }
 </section>

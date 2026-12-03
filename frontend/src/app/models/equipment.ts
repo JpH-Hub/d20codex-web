@@ -10,6 +10,6 @@ export interface EquipmentDetail {
 
 export interface InventoryItem {
   id: number;
-  equipment: { id: number; externalId: string; name: string; category: string };
+  equipment: { id: number; externalId: string; name: string; category: string | null };
   equipped: boolean;
 }

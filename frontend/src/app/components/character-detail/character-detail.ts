@@ -17,6 +17,7 @@ export class CharacterDetailComponent implements OnInit {
   @Output() back = new EventEmitter<void>();
   character: Character | null = null;
   inventory: InventoryItem[] = [];
+  inventoryGroups: { label: string; items: InventoryItem[] }[] = [];
   loadingCharacter = true;
   loadingInventory = true;
   characterError = '';
@@ -40,6 +41,7 @@ export class CharacterDetailComponent implements OnInit {
     this.api.getInventory(this.characterId).subscribe({
       next: items => {
         this.inventory = items;
+        this.inventoryGroups = groupByCategory(items);
         this.loadingInventory = false;
         this.actionItemId = null;
         this.changeDetector.markForCheck();
@@ -90,4 +92,14 @@ export class CharacterDetailComponent implements OnInit {
       error: () => { this.exportError = 'Não foi possível exportar a ficha.'; this.exporting = false; this.changeDetector.markForCheck(); },
     });
   }
+}
+
+function groupByCategory(items: InventoryItem[]): { label: string; items: InventoryItem[] }[] {
+  const isMain = (item: InventoryItem) => item.equipment.category === 'Weapon' || item.equipment.category === 'Armor';
+  items = [...items].sort((first, second) => first.equipment.name.localeCompare(second.equipment.name));
+  return [
+    { label: 'Armas', items: items.filter(item => item.equipment.category === 'Weapon') },
+    { label: 'Armaduras e escudos', items: items.filter(item => item.equipment.category === 'Armor') },
+    { label: 'Outros itens', items: items.filter(item => !isMain(item)) },
+  ].filter(group => group.items.length > 0);
 }

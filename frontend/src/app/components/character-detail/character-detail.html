@@ -25,16 +25,21 @@
     @if (inventoryError) { <p class="error" role="alert">{{ inventoryError }} <button type="button" (click)="loadInventory()">Tentar novamente</button></p> }
     @if (!loadingInventory && !inventoryError && inventory.length === 0) { <p>O inventário está vazio.</p> }
     @if (actionError) { <p class="error" role="alert">{{ actionError }}</p> }
-    <ul>
-      @for (item of inventory; track item.id) {
-        <li>
-          <strong>{{ item.equipment.name }}</strong> · {{ item.equipment.category }} · {{ item.equipped ? 'Equipado' : 'Guardado' }}
-          <div class="inventory-actions">
+    @for (group of inventoryGroups; track group.label) {
+      <h3>{{ group.label }} ({{ group.items.length }})</h3>
+      <ul>
+        @for (item of group.items; track item.id) {
+          <li class="inventory-row">
+            <span>
+              <strong>{{ item.equipment.name }}</strong>
+              @if (group.label === 'Outros itens') { · {{ item.equipment.category || 'Sem categoria' }} }
+              <span class="status" [class.equipped]="item.equipped">{{ item.equipped ? 'Equipado' : 'Guardado' }}</span>
+            </span>
             <button type="button" [disabled]="actionItemId !== null" (click)="toggleEquipped(item)">{{ item.equipped ? 'Desequipar' : 'Equipar' }}</button>
-          </div>
-        </li>
-      }
-    </ul>
+          </li>
+        }
+      </ul>
+    }
   </section>
   <app-equipment-catalog [characterId]="characterId" (added)="loadInventory()" />
 }
