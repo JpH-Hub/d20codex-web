@@ -25,7 +25,6 @@ describe('App', () => {
     getEquipment: vi.fn(() => of([{ index: 'longsword', name: 'Longsword' }])),
     getEquipmentDetail: vi.fn(() => of({ index: 'longsword', name: 'Longsword', category: 'Weapon', armorCategory: null, twoHanded: false, weight: 3, description: ['A sword'] })),
     addInventoryItem: vi.fn(() => of({})),
-    updateInventoryQuantity: vi.fn(() => of({})),
     updateEquipped: vi.fn(() => of({})),
     exportCharacter: vi.fn(() => of({ body: new Blob(['{}']) })),
   };
@@ -92,14 +91,31 @@ describe('App', () => {
     catalog.addToInventory();
     fixture.detectChanges();
     expect(api.getEquipmentDetail).toHaveBeenCalledWith('longsword');
-    expect(api.addInventoryItem).toHaveBeenCalledWith(1, 'longsword', 1);
+    expect(api.addInventoryItem).toHaveBeenCalledWith(1, 'longsword');
     expect(api.getInventory).toHaveBeenCalledTimes(2);
+  });
+
+  it('shows the conflict when the equipment is already in the inventory', () => {
+    api.getCharacters.mockReturnValueOnce(of([character]));
+    api.addInventoryItem.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 409, error: { message: 'Equipment already in inventory: longsword' } })));
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('.text-button').click();
+    fixture.detectChanges();
+    const catalog = fixture.debugElement.query(By.directive(EquipmentCatalogComponent)).componentInstance as EquipmentCatalogComponent;
+    catalog.selectEquipment({ index: 'longsword', name: 'Longsword' });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('input[type="number"]')).toBeNull();
+    catalog.addToInventory();
+    fixture.detectChanges();
+    expect(catalog.addError).toBe('Equipment already in inventory: longsword');
+    expect(api.getInventory).toHaveBeenCalledTimes(1);
   });
 
   it('refreshes every inventory item after equipping', () => {
     api.getCharacters.mockReturnValueOnce(of([character]));
-    const sword: InventoryItem = { id: 7, equipment: { id: 2, externalId: 'longsword', name: 'Longsword', category: 'Weapon' }, quantity: 1, equipped: false };
-    const shield: InventoryItem = { id: 8, equipment: { id: 3, externalId: 'shield', name: 'Shield', category: 'Armor' }, quantity: 1, equipped: true };
+    const sword: InventoryItem = { id: 7, equipment: { id: 2, externalId: 'longsword', name: 'Longsword', category: 'Weapon' }, equipped: false };
+    const shield: InventoryItem = { id: 8, equipment: { id: 3, externalId: 'shield', name: 'Shield', category: 'Armor' }, equipped: true };
     api.getInventory.mockReturnValueOnce(of([sword, shield])).mockReturnValueOnce(of([{ ...sword, equipped: true }, { ...shield, equipped: false }]));
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
@@ -114,7 +130,7 @@ describe('App', () => {
 
   it('shows a business rule conflict without changing the inventory', () => {
     api.getCharacters.mockReturnValueOnce(of([character]));
-    const shield: InventoryItem = { id: 8, equipment: { id: 3, externalId: 'shield', name: 'Shield', category: 'Armor' }, quantity: 1, equipped: false };
+    const shield: InventoryItem = { id: 8, equipment: { id: 3, externalId: 'shield', name: 'Shield', category: 'Armor' }, equipped: false };
     api.getInventory.mockReturnValueOnce(of([shield]));
     api.updateEquipped.mockReturnValueOnce(throwError(() => new HttpErrorResponse({ status: 409, error: { message: 'Hands are occupied' } })));
     const fixture = TestBed.createComponent(App);

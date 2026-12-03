@@ -18,11 +18,8 @@ export class D20Api {
   }
   getEquipmentDetail(index: string) { return this.http.get<EquipmentDetail>(`${this.baseUrl}/dnd/equipment/${index}`); }
   getInventory(characterId: number) { return this.http.get<InventoryItem[]>(`${this.baseUrl}/characters/${characterId}/inventory-items`); }
-  addInventoryItem(characterId: number, externalId: string, quantity: number) {
-    return this.http.post<InventoryItem>(`${this.baseUrl}/characters/${characterId}/inventory-items`, { externalId, quantity });
-  }
-  updateInventoryQuantity(characterId: number, itemId: number, quantity: number) {
-    return this.http.put<InventoryItem>(`${this.baseUrl}/characters/${characterId}/inventory-items/${itemId}/quantity`, { quantity });
+  addInventoryItem(characterId: number, externalId: string) {
+    return this.http.post<InventoryItem>(`${this.baseUrl}/characters/${characterId}/inventory-items`, { externalId });
   }
   updateEquipped(characterId: number, itemId: number, equipped: boolean) {
     return this.http.put<InventoryItem>(`${this.baseUrl}/characters/${characterId}/inventory-items/${itemId}/equipped`, { equipped });

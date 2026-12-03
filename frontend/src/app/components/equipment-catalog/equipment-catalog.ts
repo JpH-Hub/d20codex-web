@@ -20,12 +20,9 @@ export class EquipmentCatalogComponent {
   selectedEquipment: EquipmentDetail | null = null;
   loadingDetail = false;
   detailError = '';
-  addQuantity = 1;
   adding = false;
   addError = '';
   addMessage = '';
-
-  get validAddQuantity(): boolean { return Number.isInteger(this.addQuantity) && this.addQuantity > 0; }
 
   loadEquipment(): void {
     this.loading = true;
@@ -52,14 +49,13 @@ export class EquipmentCatalogComponent {
   }
 
   addToInventory(): void {
-    if (!this.selectedEquipment || !this.validAddQuantity) {
-      this.addError = 'Informe uma quantidade inteira maior que zero.';
+    if (!this.selectedEquipment) {
       return;
     }
     this.adding = true;
     this.addError = '';
     this.addMessage = '';
-    this.api.addInventoryItem(this.characterId, this.selectedEquipment.index, this.addQuantity).subscribe({
+    this.api.addInventoryItem(this.characterId, this.selectedEquipment.index).subscribe({
       next: () => {
         this.adding = false;
         this.addMessage = 'Equipamento adicionado ao inventário.';

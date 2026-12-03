@@ -17,7 +17,6 @@ export class CharacterDetailComponent implements OnInit {
   @Output() back = new EventEmitter<void>();
   character: Character | null = null;
   inventory: InventoryItem[] = [];
-  quantities: Record<number, number> = {};
   loadingCharacter = true;
   loadingInventory = true;
   characterError = '';
@@ -41,7 +40,6 @@ export class CharacterDetailComponent implements OnInit {
     this.api.getInventory(this.characterId).subscribe({
       next: items => {
         this.inventory = items;
-        this.quantities = Object.fromEntries(items.map(item => [item.id, item.quantity]));
         this.loadingInventory = false;
         this.actionItemId = null;
         this.changeDetector.markForCheck();
@@ -52,20 +50,6 @@ export class CharacterDetailComponent implements OnInit {
         this.actionItemId = null;
         this.changeDetector.markForCheck();
       },
-    });
-  }
-
-  updateQuantity(item: InventoryItem): void {
-    const quantity = this.quantities[item.id];
-    if (!Number.isInteger(quantity) || quantity < 1) {
-      this.actionError = 'Informe uma quantidade inteira maior que zero.';
-      return;
-    }
-    this.actionItemId = item.id;
-    this.actionError = '';
-    this.api.updateInventoryQuantity(this.characterId, item.id, quantity).subscribe({
-      next: () => this.loadInventory(),
-      error: error => this.showActionError(error),
     });
   }
 
