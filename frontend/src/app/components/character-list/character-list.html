@@ -1,17 +1,30 @@
-<section>
-  <h2>Personagens</h2>
+<div class="character-index">
   @if (loading) { <p>Carregando personagens...</p> }
   @if (error) { <p class="error" role="alert">{{ error }} <button type="button" class="secondary" (click)="retry.emit()">Tentar novamente</button></p> }
   @if (!loading && !error && characters.length === 0) { <p>Nenhum personagem cadastrado.</p> }
+  @if (characters.length > 0) {
+    <label class="index-search" for="character-search">Buscar personagem
+      <input id="character-search" type="search" #search [value]="searchName" (input)="searchName = search.value" />
+    </label>
+    <p class="index-order">Por nome (A–Z)</p>
+  }
+  @if (characters.length > 0 && visibleCharacters.length === 0) {
+    <p class="hint">Nenhuma ficha com esse nome</p>
+  }
   <ul>
-    @for (character of characters; track character.id) {
-      <li class="character-row">
-        <span class="row-text">
-          <strong class="row-title">{{ character.name }}</strong>
-          <span class="meta">{{ character.race }} · {{ character.characterClass }} · nível {{ character.level }}</span>
-        </span>
-        <button type="button" class="open-sheet secondary" [attr.aria-label]="'Abrir ficha de ' + character.name" (click)="selected.emit(character.id)">Abrir ficha</button>
+    @for (character of visibleCharacters; track character.id) {
+      <li>
+        <button type="button" class="open-sheet" [attr.aria-label]="'Abrir ficha de ' + character.name"
+                [attr.aria-current]="activeCharacterId === character.id ? 'true' : null"
+                (click)="selected.emit(character.id)">
+          <span class="row-text">
+            <strong class="row-title">{{ character.name }}</strong>
+            <span class="meta">{{ character.race }} · {{ character.characterClass }}</span>
+          </span>
+          <span class="level-marker">Nv. {{ character.level }}</span>
+          <span class="row-chevron" aria-hidden="true"></span>
+        </button>
       </li>
     }
   </ul>
-</section>
+</div>

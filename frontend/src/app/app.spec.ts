@@ -139,8 +139,29 @@ describe('App', () => {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     const open: HTMLButtonElement = fixture.nativeElement.querySelector('.open-sheet');
-    expect(open.textContent?.trim()).toBe('Abrir ficha');
+    expect(open.textContent).toContain('Aric');
     expect(open.getAttribute('aria-label')).toBe('Abrir ficha de Aric');
+  });
+
+  it('orders sheets by name and finds a character without typing accents', () => {
+    api.getCharacters.mockReturnValueOnce(of([
+      { ...character, id: 4, name: 'Zora' },
+      { ...character, id: 3, name: 'Ária' },
+      { ...character, id: 2, name: 'Aria' },
+    ]));
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const sheetNames = () => Array.from(
+      fixture.nativeElement.querySelectorAll('.open-sheet .row-title'),
+      (element: Element) => element.textContent,
+    );
+    expect(sheetNames()).toEqual(['Aria', 'Ária', 'Zora']);
+
+    const search: HTMLInputElement = fixture.nativeElement.querySelector('#character-search');
+    search.value = 'ARIA';
+    search.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    expect(sheetNames()).toEqual(['Aria', 'Ária']);
   });
 
   it('groups the inventory into weapons, armor and other items', () => {
