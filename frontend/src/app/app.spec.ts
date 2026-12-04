@@ -7,7 +7,7 @@ import { Character } from './models/character';
 import { CharacterFormComponent } from './components/character-form/character-form';
 import { EquipmentCatalogComponent } from './components/equipment-catalog/equipment-catalog';
 import { CharacterDetailComponent } from './components/character-detail/character-detail';
-import { InventoryItem } from './models/equipment';
+import { EquipmentArmorClass, InventoryItem } from './models/equipment';
 import { HttpErrorResponse } from '@angular/common/http';
 import { throwError } from 'rxjs';
 
@@ -20,6 +20,9 @@ describe('App', () => {
   const api = {
     getCharacters: vi.fn(() => of([] as Character[])),
     getCharacter: vi.fn(() => of(character)),
+    getEquipmentArmorClass: vi.fn(() => of<EquipmentArmorClass>({
+      total: 11, base: 10, armorName: null, dexterityModifier: 1, shieldBonus: 0, shieldName: null,
+    })),
     getInventory: vi.fn(() => of([] as InventoryItem[])),
     createCharacter: vi.fn(() => of(character)),
     getEquipment: vi.fn(() => of([{ index: 'longsword', name: 'Longsword' }])),
@@ -63,6 +66,25 @@ describe('App', () => {
     expect(api.getEquipment).toHaveBeenCalledWith('sword');
     expect(catalog.equipment).toHaveLength(1);
     expect(fixture.nativeElement.textContent).toContain('Longsword');
+  });
+
+  it('opens the catalog automatically and separates shields from armor without a name search', () => {
+    api.getCharacters.mockReturnValueOnce(of([character]));
+    const equipment = [{ index: 'chain-mail', name: 'Chain Mail' }, { index: 'shield', name: 'Shield' }];
+    api.getEquipment.mockReturnValueOnce(of(equipment)).mockReturnValueOnce(of(equipment));
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('.open-sheet').click();
+    fixture.detectChanges();
+    expect(api.getEquipment).toHaveBeenCalledWith('');
+    expect(fixture.nativeElement.querySelectorAll('.catalog-item')).toHaveLength(2);
+    const buttons: HTMLButtonElement[] = [...fixture.nativeElement.querySelectorAll('.catalog-filters button')];
+    buttons.find(button => button.textContent.trim() === 'Escudos')!.click();
+    fixture.detectChanges();
+    expect(api.getEquipment).toHaveBeenLastCalledWith('', 'armor');
+    const results = fixture.nativeElement.querySelectorAll('.catalog-item');
+    expect(results).toHaveLength(1);
+    expect(results[0].textContent).toContain('Shield');
   });
 
   it('opens a character sheet with attributes and inventory', async () => {
@@ -134,7 +156,7 @@ describe('App', () => {
     fixture.nativeElement.querySelector('.open-sheet').click();
     fixture.detectChanges();
     const headings = [...fixture.nativeElement.querySelectorAll('h3')].map((heading: HTMLElement) => heading.textContent?.trim());
-    expect(headings).toEqual(['Atributos', 'Armas (1)', 'Armaduras e escudos (1)', 'Outros itens (2)']);
+    expect(headings).toEqual(['Defesa', 'Atributos', 'Armas (1)', 'Armaduras e escudos (1)', 'Outros itens (2)']);
     expect(fixture.nativeElement.textContent).toContain('Sem categoria');
     const otherItems = [...fixture.nativeElement.querySelectorAll('.inventory-row strong')].map((name: HTMLElement) => name.textContent);
     expect(otherItems.slice(2)).toEqual(['Mystery', 'Rope']);
@@ -148,7 +170,6 @@ describe('App', () => {
     fixture.nativeElement.querySelector('.open-sheet').click();
     fixture.detectChanges();
     const catalog = fixture.debugElement.query(By.directive(EquipmentCatalogComponent)).componentInstance as EquipmentCatalogComponent;
-    catalog.loadEquipment();
     fixture.detectChanges();
     const items: HTMLButtonElement[] = [...fixture.nativeElement.querySelectorAll('.catalog-item')];
     items[1].click();
@@ -164,6 +185,11 @@ describe('App', () => {
 
   it('refreshes every inventory item after equipping', () => {
     api.getCharacters.mockReturnValueOnce(of([character]));
+    api.getEquipmentArmorClass.mockReturnValueOnce(of({
+      total: 18, base: 16, armorName: 'Chain Mail', dexterityModifier: 0, shieldBonus: 2, shieldName: 'Shield',
+    })).mockReturnValueOnce(of({
+      total: 16, base: 16, armorName: 'Chain Mail', dexterityModifier: 0, shieldBonus: 0, shieldName: null,
+    }));
     const sword: InventoryItem = { id: 7, equipment: { id: 2, externalId: 'longsword', name: 'Longsword', category: 'Weapon' }, equipped: false };
     const shield: InventoryItem = { id: 8, equipment: { id: 3, externalId: 'shield', name: 'Shield', category: 'Armor' }, equipped: true };
     api.getInventory.mockReturnValueOnce(of([sword, shield])).mockReturnValueOnce(of([{ ...sword, equipped: true }, { ...shield, equipped: false }]));
@@ -176,6 +202,8 @@ describe('App', () => {
     fixture.detectChanges();
     expect(api.updateEquipped).toHaveBeenCalledWith(1, 7, true);
     expect(detail.inventory[1].equipped).toBe(false);
+    expect(api.getEquipmentArmorClass).toHaveBeenCalledTimes(2);
+    expect(fixture.nativeElement.textContent).toContain('CA por equipamento: 16');
   });
 
   it('shows a business rule conflict without changing the inventory', () => {

@@ -1,7 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectorRef, Component, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
+import { ChangeDetectorRef, Component, DestroyRef, EventEmitter, Input, OnInit, Output, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { Subscription } from 'rxjs';
 import { Character } from '../../models/character';
-import { InventoryItem } from '../../models/equipment';
+import { EquipmentArmorClass, InventoryItem } from '../../models/equipment';
 import { D20Api } from '../../services/d20-api.service';
 import { EquipmentCatalogComponent } from '../equipment-catalog/equipment-catalog';
 
@@ -13,6 +15,11 @@ import { EquipmentCatalogComponent } from '../equipment-catalog/equipment-catalo
 export class CharacterDetailComponent implements OnInit {
   private readonly api = inject(D20Api);
   private readonly changeDetector = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
+  private armorClassRequest?: Subscription;
+  armorClass: EquipmentArmorClass | null = null;
+  loadingArmorClass = false;
+  armorClassError = '';
   @Input({ required: true }) characterId!: number;
   @Output() back = new EventEmitter<void>();
   character: Character | null = null;
@@ -38,6 +45,7 @@ export class CharacterDetailComponent implements OnInit {
   loadInventory(): void {
     this.loadingInventory = true;
     this.inventoryError = '';
+    this.loadArmorClass();
     this.api.getInventory(this.characterId).subscribe({
       next: items => {
         this.inventory = items;
@@ -53,6 +61,26 @@ export class CharacterDetailComponent implements OnInit {
         this.changeDetector.markForCheck();
       },
     });
+  }
+
+  loadArmorClass(): void {
+    this.armorClassRequest?.unsubscribe();
+    this.armorClass = null;
+    this.loadingArmorClass = true;
+    this.armorClassError = '';
+    this.armorClassRequest = this.api.getEquipmentArmorClass(this.characterId)
+      .pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: result => {
+          this.armorClass = result;
+          this.loadingArmorClass = false;
+          this.changeDetector.markForCheck();
+        },
+        error: () => {
+          this.armorClassError = 'Não foi possível calcular a CA com o equipamento atual.';
+          this.loadingArmorClass = false;
+          this.changeDetector.markForCheck();
+        },
+      });
   }
 
   toggleEquipped(item: InventoryItem): void {

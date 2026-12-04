@@ -1,11 +1,17 @@
 <section>
   <h2>Catálogo de equipamentos</h2>
+  <div class="catalog-filters" role="group" aria-label="Categoria de equipamento">
+    @for (group of groups; track group.value) {
+      <button type="button" class="secondary" [attr.aria-pressed]="selectedGroup === group.value"
+              (click)="selectGroup(group.value)">{{ group.label }}</button>
+    }
+  </div>
   <form class="search" (submit)="$event.preventDefault(); loadEquipment()">
-    <label>Buscar por nome <input name="searchName" type="search" placeholder="Ex.: sword. Vazio lista tudo." [value]="searchName" (input)="searchName = $any($event.target).value" /></label>
+    <label>Buscar por nome <input name="searchName" type="search" placeholder="Ex.: sword" [value]="searchName" (input)="searchName = $any($event.target).value" /></label>
     <button type="submit" [disabled]="loading">{{ loading ? 'Buscando...' : 'Buscar' }}</button>
   </form>
   @if (error) { <p class="error" role="alert">{{ error }}</p> }
-  @if (!loading && equipment.length === 0 && !error) { <p class="hint">{{ searchName ? 'Nenhum equipamento encontrado.' : 'Busque para ver os equipamentos.' }}</p> }
+  @if (!loading && equipment.length === 0 && !error) { <p class="hint">Nenhum equipamento encontrado.</p> }
   @if (equipment.length > 0) { <p class="hint">{{ equipment.length }} equipamento(s). Escolha um para ver os detalhes e adicionar.</p> }
   <ul>
     @for (item of equipment; track item.index) {
@@ -22,6 +28,18 @@
                 <div><dt>Categoria</dt><dd>{{ detail.category || 'Não informada' }}</dd></div>
                 @if (detail.armorCategory) { <div><dt>Tipo de armadura</dt><dd>{{ detail.armorCategory }}</dd></div> }
                 @if (detail.category === 'Weapon') { <div><dt>Usa duas mãos</dt><dd>{{ detail.twoHanded ? 'Sim' : 'Não' }}</dd></div> }
+                @if (detail.damage; as damage) {
+                  <div><dt>Dano base</dt><dd>{{ damage.dice }} {{ damageLabels[damage.type ?? ''] || damage.type }}</dd></div>
+                }
+                @if (detail.armorClass; as armorClass) {
+                  @if (detail.armorCategory === 'Shield') {
+                    <div><dt>Bônus de CA</dt><dd>+{{ armorClass.base }}</dd></div>
+                  } @else {
+                    <div><dt>Classe de Armadura</dt><dd>{{ armorClass.base }}@if (armorClass.dexterityBonus) {
+                      + modificador de Destreza @if (armorClass.maxBonus !== null) { (máx. +{{ armorClass.maxBonus }}) }
+                    }</dd></div>
+                  }
+                }
                 @if (detail.weight !== null) { <div><dt>Peso</dt><dd>{{ detail.weight }}</dd></div> }
               </dl>
               @for (paragraph of detail.description || []; track $index) { <p class="description">{{ paragraph }}</p> }

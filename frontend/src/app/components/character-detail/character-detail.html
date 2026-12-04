@@ -10,6 +10,23 @@
       </div>
       <button type="button" class="secondary" [disabled]="exporting" (click)="downloadExport()">{{ exporting ? 'Exportando...' : 'Exportar ficha JSON' }}</button>
     </div>
+    <h3 class="group-title">Defesa</h3>
+    @if (loadingArmorClass) { <p>Calculando CA...</p> }
+    @if (armorClassError) {
+      <p class="error" role="alert">{{ armorClassError }}
+        <button type="button" class="secondary" (click)="loadArmorClass()">Tentar novamente</button>
+      </p>
+    }
+    @if (armorClass; as defense) {
+      <p><strong>CA por equipamento: {{ defense.total }}</strong></p>
+      <p class="meta">
+        {{ defense.base }} ({{ defense.armorName || 'sem armadura' }})
+        @if (defense.dexterityModifier !== 0) {
+          {{ defense.dexterityModifier > 0 ? '+' : '−' }} {{ defense.dexterityModifier > 0 ? defense.dexterityModifier : -defense.dexterityModifier }} (Destreza)
+        }
+        @if (defense.shieldName) { + {{ defense.shieldBonus }} ({{ defense.shieldName }}) }
+      </p>
+    }
     <h3 class="group-title">Atributos</h3>
     <dl class="attributes">
       <div><dt>Força</dt><dd>{{ sheet.strength }}</dd></div>
