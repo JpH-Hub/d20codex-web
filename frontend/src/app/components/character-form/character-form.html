@@ -1,18 +1,41 @@
-<section>
-  <h2>Criar personagem</h2>
+<section id="criar-personagem" tabindex="-1">
+  <h1>Criar personagem</h1>
   <form [formGroup]="form" (ngSubmit)="createCharacter()">
-    <div class="fields">
+    <div class="fields identity-fields">
       <label>Nome <input formControlName="name" /> <small>{{ fieldError('name') }}</small></label>
-      <label>Raça <input formControlName="race" /> <small>{{ fieldError('race') }}</small></label>
-      <label>Classe <input formControlName="characterClass" /> <small>{{ fieldError('characterClass') }}</small></label>
       <label>Nível <input type="number" formControlName="level" min="1" max="20" /> <small>{{ fieldError('level') }}</small></label>
-      <label>Força <input type="number" formControlName="strength" min="1" max="20" /> <small>{{ fieldError('strength') }}</small></label>
-      <label>Destreza <input type="number" formControlName="dexterity" min="1" max="20" /> <small>{{ fieldError('dexterity') }}</small></label>
-      <label>Constituição <input type="number" formControlName="constitution" min="1" max="20" /> <small>{{ fieldError('constitution') }}</small></label>
-      <label>Inteligência <input type="number" formControlName="intelligence" min="1" max="20" /> <small>{{ fieldError('intelligence') }}</small></label>
-      <label>Sabedoria <input type="number" formControlName="wisdom" min="1" max="20" /> <small>{{ fieldError('wisdom') }}</small></label>
-      <label>Carisma <input type="number" formControlName="charisma" min="1" max="20" /> <small>{{ fieldError('charisma') }}</small></label>
+      @for (field of catalogFields; track field.resource) {
+        <div class="catalog-field">
+          <label [for]="field.controlName">{{ field.label }}</label>
+          @if (field.status === 'loaded' && field.options.length) {
+            <select [id]="field.controlName" [formControlName]="field.controlName" required>
+              <option value="">Selecione uma opção</option>
+              @for (option of field.options; track option.index) {
+                <option [value]="option.name">{{ option.name }}</option>
+              }
+            </select>
+          } @else if (field.status === 'error') {
+            <p class="error" role="alert">Falha ao carregar as opções de {{ field.label.toLowerCase() }}</p>
+            <button type="button" class="secondary" [attr.aria-label]="'Tentar novamente: ' + field.label"
+                    (click)="loadCatalog(field)">Tentar novamente</button>
+          } @else {
+            <p class="hint" role="status">{{ field.status === 'loading' ? 'Carregando opções...' : 'Nenhuma opção disponível' }}</p>
+          }
+          <small>{{ fieldError(field.controlName) }}</small>
+        </div>
+      }
     </div>
+    <fieldset>
+      <legend>Atributos</legend>
+      <div class="fields ability-fields">
+        <label>Força <input type="number" formControlName="strength" min="1" max="20" /> <small>{{ fieldError('strength') }}</small></label>
+        <label>Destreza <input type="number" formControlName="dexterity" min="1" max="20" /> <small>{{ fieldError('dexterity') }}</small></label>
+        <label>Constituição <input type="number" formControlName="constitution" min="1" max="20" /> <small>{{ fieldError('constitution') }}</small></label>
+        <label>Inteligência <input type="number" formControlName="intelligence" min="1" max="20" /> <small>{{ fieldError('intelligence') }}</small></label>
+        <label>Sabedoria <input type="number" formControlName="wisdom" min="1" max="20" /> <small>{{ fieldError('wisdom') }}</small></label>
+        <label>Carisma <input type="number" formControlName="charisma" min="1" max="20" /> <small>{{ fieldError('charisma') }}</small></label>
+      </div>
+    </fieldset>
     @if (saveError) { <p class="error" role="alert">{{ saveError }}</p> }
     <button type="submit" [disabled]="saving">{{ saving ? 'Salvando...' : 'Criar personagem' }}</button>
   </form>

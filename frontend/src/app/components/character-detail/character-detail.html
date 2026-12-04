@@ -1,68 +1,78 @@
-<button type="button" class="text-button" (click)="back.emit()">← Voltar aos personagens</button>
-<section>
+<nav class="sheet-navigation" aria-label="Navegação da ficha">
+  <button type="button" class="back-to-index" (click)="back.emit()"><span aria-hidden="true">←</span> Personagens</button>
+</nav>
+<section class="character-sheet">
   @if (loadingCharacter) { <p>Carregando ficha...</p> }
   @if (characterError) { <p class="error" role="alert">{{ characterError }}</p> }
   @if (character; as sheet) {
     <div class="sheet-header">
       <div>
-        <h2>{{ sheet.name }}</h2>
+        <h1>{{ sheet.name }}</h1>
         <p class="meta">{{ sheet.race }} · {{ sheet.characterClass }} · nível {{ sheet.level }}</p>
       </div>
-      <button type="button" class="secondary" [disabled]="exporting" (click)="downloadExport()">{{ exporting ? 'Exportando...' : 'Exportar ficha JSON' }}</button>
+      <button type="button" class="text-button" [disabled]="exporting" (click)="downloadExport()">{{ exporting ? 'Exportando...' : 'Exportar ficha JSON' }}</button>
     </div>
-    <h3 class="group-title">Defesa</h3>
-    @if (loadingArmorClass) { <p>Calculando CA...</p> }
-    @if (armorClassError) {
-      <p class="error" role="alert">{{ armorClassError }}
-        <button type="button" class="secondary" (click)="loadArmorClass()">Tentar novamente</button>
-      </p>
-    }
-    @if (armorClass; as defense) {
-      <p><strong>CA por equipamento: {{ defense.total }}</strong></p>
-      <p class="meta">
-        {{ defense.base }} ({{ defense.armorName || 'sem armadura' }})
-        @if (defense.dexterityModifier !== 0) {
-          {{ defense.dexterityModifier > 0 ? '+' : '−' }} {{ defense.dexterityModifier > 0 ? defense.dexterityModifier : -defense.dexterityModifier }} (Destreza)
+    <div class="sheet-stats">
+      <div class="defense">
+        <h3 class="group-title">Defesa</h3>
+        @if (loadingArmorClass) { <p>Calculando CA...</p> }
+        @if (armorClassError) {
+          <p class="error" role="alert">{{ armorClassError }}
+            <button type="button" class="secondary" (click)="loadArmorClass()">Tentar novamente</button>
+          </p>
         }
-        @if (defense.shieldName) { + {{ defense.shieldBonus }} ({{ defense.shieldName }}) }
-      </p>
-    }
-    <h3 class="group-title">Atributos</h3>
-    <dl class="attributes">
-      <div><dt>Força</dt><dd>{{ sheet.strength }}</dd></div>
-      <div><dt>Destreza</dt><dd>{{ sheet.dexterity }}</dd></div>
-      <div><dt>Constituição</dt><dd>{{ sheet.constitution }}</dd></div>
-      <div><dt>Inteligência</dt><dd>{{ sheet.intelligence }}</dd></div>
-      <div><dt>Sabedoria</dt><dd>{{ sheet.wisdom }}</dd></div>
-      <div><dt>Carisma</dt><dd>{{ sheet.charisma }}</dd></div>
-    </dl>
+        @if (armorClass; as defense) {
+          <p class="defense-score">CA por equipamento: <strong>{{ defense.total }}</strong></p>
+          <p class="meta">
+            {{ defense.base }} ({{ defense.armorName || 'sem armadura' }})
+            @if (defense.dexterityModifier !== 0) {
+              {{ defense.dexterityModifier > 0 ? '+' : '−' }} {{ defense.dexterityModifier > 0 ? defense.dexterityModifier : -defense.dexterityModifier }} (Destreza)
+            }
+            @if (defense.shieldName) { + {{ defense.shieldBonus }} ({{ defense.shieldName }}) }
+          </p>
+        }
+      </div>
+      <div>
+        <h3 class="group-title">Atributos</h3>
+        <dl class="attributes">
+          <div><dt>Força</dt><dd>{{ sheet.strength }}</dd></div>
+          <div><dt>Destreza</dt><dd>{{ sheet.dexterity }}</dd></div>
+          <div><dt>Constituição</dt><dd>{{ sheet.constitution }}</dd></div>
+          <div><dt>Inteligência</dt><dd>{{ sheet.intelligence }}</dd></div>
+          <div><dt>Sabedoria</dt><dd>{{ sheet.wisdom }}</dd></div>
+          <div><dt>Carisma</dt><dd>{{ sheet.charisma }}</dd></div>
+        </dl>
+      </div>
+    </div>
     @if (exportError) { <p class="error" role="alert">{{ exportError }}</p> }
   }
 </section>
 @if (character) {
-  <section>
-    <h2>Inventário</h2>
-    @if (loadingInventory) { <p>Carregando inventário...</p> }
-    @if (inventoryError) { <p class="error" role="alert">{{ inventoryError }} <button type="button" class="secondary" (click)="loadInventory()">Tentar novamente</button></p> }
-    @if (!loadingInventory && !inventoryError && inventory.length === 0) { <p>O inventário está vazio.</p> }
-    @if (actionError) { <p class="error" role="alert">{{ actionError }}</p> }
-    @for (group of inventoryGroups; track group.label) {
-      <h3 class="group-title">{{ group.label }} ({{ group.items.length }})</h3>
-      <ul>
-        @for (item of group.items; track item.id) {
-          <li class="inventory-row">
-            <span class="row-text">
-              <strong class="row-title">{{ item.equipment.name }}</strong>
-              <span class="meta">
-                <span class="status" [class.equipped]="item.equipped">{{ item.equipped ? 'Equipado' : 'Guardado' }}</span>
-                @if (group.label === 'Outros itens') { {{ item.equipment.category || 'Sem categoria' }} }
+  <div class="equipment-workspace">
+    <section>
+      <h2>Inventário</h2>
+      @if (loadingInventory) { <p>Carregando inventário...</p> }
+      @if (inventoryError) { <p class="error" role="alert">{{ inventoryError }} <button type="button" class="secondary" (click)="loadInventory()">Tentar novamente</button></p> }
+      @if (!loadingInventory && !inventoryError && inventory.length === 0) { <p>O inventário está vazio.</p> }
+      @if (actionError) { <p class="error" role="alert">{{ actionError }}</p> }
+      @for (group of inventoryGroups; track group.label) {
+        <h3 class="group-title">{{ group.label }} ({{ group.items.length }})</h3>
+        <ul>
+          @for (item of group.items; track item.id) {
+            <li class="inventory-row">
+              <span class="row-text">
+                <strong class="row-title">{{ item.equipment.name }}</strong>
+                <span class="meta">
+                  <span class="status" [class.equipped]="item.equipped">{{ item.equipped ? 'Equipado' : 'Guardado' }}</span>
+                  @if (group.label === 'Outros itens') { {{ item.equipment.category || 'Sem categoria' }} }
+                </span>
               </span>
-            </span>
-            <button type="button" class="secondary" [disabled]="actionItemId !== null" (click)="toggleEquipped(item)">{{ item.equipped ? 'Desequipar' : 'Equipar' }}</button>
-          </li>
-        }
-      </ul>
-    }
-  </section>
-  <app-equipment-catalog [characterId]="characterId" (added)="loadInventory()" />
+              <button type="button" class="inventory-action" [class.is-equipped]="item.equipped" [disabled]="actionItemId !== null" (click)="toggleEquipped(item)">{{ item.equipped ? 'Desequipar' : 'Equipar' }}</button>
+            </li>
+          }
+        </ul>
+      }
+    </section>
+    <app-equipment-catalog [characterId]="characterId" (added)="loadInventory()" />
+  </div>
 }

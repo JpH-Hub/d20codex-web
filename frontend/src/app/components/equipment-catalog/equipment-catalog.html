@@ -12,12 +12,12 @@
   </form>
   @if (error) { <p class="error" role="alert">{{ error }}</p> }
   @if (!loading && equipment.length === 0 && !error) { <p class="hint">Nenhum equipamento encontrado.</p> }
-  @if (equipment.length > 0) { <p class="hint">{{ equipment.length }} equipamento(s). Escolha um para ver os detalhes e adicionar.</p> }
-  <ul>
+  @if (equipment.length > 0) { <p class="hint">{{ equipment.length }} {{ equipment.length === 1 ? 'equipamento' : 'equipamentos' }}</p> }
+  <ul class="equipment-results">
     @for (item of equipment; track item.index) {
       <li class="catalog-row">
         <button type="button" class="catalog-item" [attr.aria-expanded]="selectedIndex === item.index" [attr.aria-controls]="'detail-' + item.index" (click)="selectEquipment(item)">
-          <span>{{ item.name }}</span> <code>{{ item.index }}</code>
+          <span>{{ item.name }}</span>
         </button>
         @if (selectedIndex === item.index) {
           <div class="detail-panel" [id]="'detail-' + item.index">
