@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Character, CharacterInput } from '../models/character';
-import { CatalogEntry } from '../models/catalog-entry';
+import { CatalogEntry, CatalogOption } from '../models/catalog-entry';
 import { EquipmentArmorClass, EquipmentDetail, InventoryItem } from '../models/equipment';
 
 @Injectable({ providedIn: 'root' })
@@ -12,6 +12,18 @@ export class D20Api {
   getCharacters() { return this.http.get<Character[]>(`${this.baseUrl}/characters`); }
   getCharacter(characterId: number) { return this.http.get<Character>(`${this.baseUrl}/characters/${characterId}`); }
   createCharacter(character: CharacterInput) { return this.http.post<Character>(`${this.baseUrl}/characters`, character); }
+
+  async getCharacterOptions(resource: 'races' | 'classes', signal: AbortSignal): Promise<CatalogOption[]> {
+    const response = await fetch(`${this.baseUrl}/dnd/${resource}`, { signal });
+    if (!response.ok) {
+      throw new Error(`Catalog request failed with HTTP ${response.status}`);
+    }
+    const entries: CatalogEntry[] = await response.json();
+    return entries
+      .map(entry => new CatalogOption(entry.index, entry.name))
+      .sort((first, second) => first.compareByName(second));
+  }
+
   getEquipment(name: string, category?: string) {
     let params = new HttpParams();
     if (name.trim()) params = params.set('name', name.trim());

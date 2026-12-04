@@ -96,7 +96,7 @@ app-equipment-catalog > section { margin-top: 2rem; }
 .meta, .hint { color: var(--muted); font-size: .88rem; }
 .group-title { margin: 1.4rem 0 .6rem; font-size: .95rem; font-weight: 700; }
 label { display: flex; flex-direction: column; gap: .3rem; font-weight: 650; font-size: .9rem; min-width: 0; }
-input {
+input, select {
   width: 100%;
   min-height: 2.75rem;
   padding: .55rem .7rem;
@@ -107,8 +107,10 @@ input {
   font: inherit;
   font-weight: 400;
 }
-:where(a, button, input, [tabindex]):focus-visible { outline: 2px solid var(--action); outline-offset: 3px; }
+:where(a, button, input, select, [tabindex]):focus-visible { outline: 2px solid var(--action); outline-offset: 3px; }
 .fields { display: grid; gap: .6rem .85rem; }
+.catalog-field { display: grid; align-content: start; gap: .3rem; min-width: 0; }
+.catalog-field button { justify-self: start; margin-top: 0; }
 .identity-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .ability-fields { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 fieldset { border: 0; border-top: 1px solid var(--border); min-width: 0; margin: .65rem 0 0; padding: .7rem 0 0; }

@@ -3,9 +3,27 @@
   <form [formGroup]="form" (ngSubmit)="createCharacter()">
     <div class="fields identity-fields">
       <label>Nome <input formControlName="name" /> <small>{{ fieldError('name') }}</small></label>
-      <label>Raça <input formControlName="race" /> <small>{{ fieldError('race') }}</small></label>
-      <label>Classe <input formControlName="characterClass" /> <small>{{ fieldError('characterClass') }}</small></label>
       <label>Nível <input type="number" formControlName="level" min="1" max="20" /> <small>{{ fieldError('level') }}</small></label>
+      @for (field of catalogFields; track field.resource) {
+        <div class="catalog-field">
+          <label [for]="field.controlName">{{ field.label }}</label>
+          @if (field.status === 'loaded' && field.options.length) {
+            <select [id]="field.controlName" [formControlName]="field.controlName" required>
+              <option value="">Selecione uma opção</option>
+              @for (option of field.options; track option.index) {
+                <option [value]="option.name">{{ option.name }}</option>
+              }
+            </select>
+          } @else if (field.status === 'error') {
+            <p class="error" role="alert">Falha ao carregar as opções de {{ field.label.toLowerCase() }}</p>
+            <button type="button" class="secondary" [attr.aria-label]="'Tentar novamente: ' + field.label"
+                    (click)="loadCatalog(field)">Tentar novamente</button>
+          } @else {
+            <p class="hint" role="status">{{ field.status === 'loading' ? 'Carregando opções...' : 'Nenhuma opção disponível' }}</p>
+          }
+          <small>{{ fieldError(field.controlName) }}</small>
+        </div>
+      }
     </div>
     <fieldset>
       <legend>Atributos</legend>

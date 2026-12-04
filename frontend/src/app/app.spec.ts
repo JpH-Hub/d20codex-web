@@ -4,6 +4,7 @@ import { of } from 'rxjs';
 import { App } from './app';
 import { D20Api } from './services/d20-api.service';
 import { Character } from './models/character';
+import { CatalogOption } from './models/catalog-entry';
 import { CharacterFormComponent } from './components/character-form/character-form';
 import { EquipmentCatalogComponent } from './components/equipment-catalog/equipment-catalog';
 import { CharacterDetailComponent } from './components/character-detail/character-detail';
@@ -25,6 +26,9 @@ describe('App', () => {
     })),
     getInventory: vi.fn(() => of([] as InventoryItem[])),
     createCharacter: vi.fn(() => of(character)),
+    getCharacterOptions: vi.fn(async (resource: 'races' | 'classes') => resource === 'races'
+      ? [new CatalogOption('elf', 'Elf'), new CatalogOption('human', 'Human')]
+      : [new CatalogOption('fighter', 'Fighter'), new CatalogOption('wizard', 'Wizard')]),
     getEquipment: vi.fn(() => of([{ index: 'longsword', name: 'Longsword' }])),
     getEquipmentDetail: vi.fn(() => of({ index: 'longsword', name: 'Longsword', category: 'Weapon', armorCategory: null, twoHanded: false, weight: 3, description: ['A sword'] })),
     addInventoryItem: vi.fn(() => of({})),
@@ -66,6 +70,34 @@ describe('App', () => {
     expect(api.getEquipment).toHaveBeenCalledWith('sword');
     expect(catalog.equipment).toHaveLength(1);
     expect(fixture.nativeElement.textContent).toContain('Longsword');
+  });
+
+  it('retries a failed catalog and saves the selected race and class', async () => {
+    api.getCharacterOptions
+      .mockResolvedValueOnce([new CatalogOption('elf', 'Elf'), new CatalogOption('human', 'Human')])
+      .mockRejectedValueOnce(new Error('Catalog unavailable'));
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('Falha ao carregar as opções de classe');
+    fixture.nativeElement.querySelector('[aria-label="Tentar novamente: Classe"]').click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const race: HTMLSelectElement = fixture.nativeElement.querySelector('#race');
+    const characterClass: HTMLSelectElement = fixture.nativeElement.querySelector('#characterClass');
+    expect(Array.from(characterClass.options, option => option.value)).toEqual(['', 'Fighter', 'Wizard']);
+    race.value = 'Elf';
+    race.dispatchEvent(new Event('change'));
+    characterClass.value = 'Fighter';
+    characterClass.dispatchEvent(new Event('change'));
+    const name: HTMLInputElement = fixture.nativeElement.querySelector('[formControlName="name"]');
+    name.value = 'Aric';
+    name.dispatchEvent(new Event('input'));
+    fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit', { cancelable: true }));
+    expect(api.createCharacter).toHaveBeenCalledWith(expect.objectContaining({ race: 'Elf', characterClass: 'Fighter' }));
+    expect(api.getCharacterOptions.mock.calls.map(([resource]) => resource)).toEqual(['races', 'classes', 'classes']);
   });
 
   it('opens the catalog automatically and separates shields from armor without a name search', () => {
